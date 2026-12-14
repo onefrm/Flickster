@@ -31,7 +31,7 @@ footer{padding:20px 0 34px;color:var(--muted);font-size:.875rem;display:flex;jus
 }
 
 .view-nav { display: flex; gap: 5px; }
-.view-nav button, .game-secondary {
+.view-nav a, .game-secondary {
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
@@ -39,7 +39,7 @@ footer{padding:20px 0 34px;color:var(--muted);font-size:.875rem;display:flex;jus
   padding: 8px 10px;
   font-weight: 700;
 }
-.view-nav button:hover, .view-nav button[aria-pressed="true"], .game-secondary {
+.view-nav a:hover, .view-nav a[aria-current="page"], .game-secondary {
   background: var(--surface);
   border-color: var(--line);
   color: #f4f0ee;
@@ -119,4 +119,65 @@ footer{padding:20px 0 34px;color:var(--muted);font-size:.875rem;display:flex;jus
 .game-answer p { margin-top: 5px; color: var(--category-color); font-size: clamp(1.1rem, 3vw, 1.6rem); }
 @media (prefers-reduced-motion: reduce) {
   .category-reel, .reel-pocket span { transition: none; }
+}
+
+.view-nav a { text-decoration: none; white-space: nowrap; }
+.bingo-card {
+  width: min(100%, 520px);
+  margin: 28px auto 0;
+  padding: clamp(13px, 4vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.card-header h1 { font: 700 clamp(1.65rem, 6vw, 2.5rem) "Space Grotesk", sans-serif; }
+.card-header p { margin-top: 4px; color: var(--muted); font-size: .875rem; }
+.card-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(4px, 1.4vw, 8px); margin: 18px 0; }
+.card-square {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 8px;
+  background: var(--square);
+  color: #231b27;
+  box-shadow: inset 0 -3px #0002;
+  touch-action: manipulation;
+}
+.card-square svg { width: 65%; height: 65%; stroke-width: 3; }
+.card-green { --square: #84e7a8; }
+.card-yellow { --square: #ffd675; }
+.card-pink { --square: #ff92ba; }
+.card-purple { --square: #c6a0ff; }
+.card-blue { --square: #81c7ff; }
+.card-answer label { display: block; margin-bottom: 7px; font-weight: 700; }
+.card-answer > div { display: flex; gap: 8px; }
+.card-answer input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px;
+  border: 1px solid #4a414c;
+  border-radius: 8px;
+  background: #211e23;
+  color: inherit;
+}
+.card-answer-dialog {
+  width: min(92vw, 760px);
+  padding: clamp(20px, 6vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: #f4f0ee;
+  text-align: center;
+}
+.card-answer-dialog::backdrop { background: #0b090ee8; }
+.card-answer-dialog p { margin-bottom: 24px; overflow-wrap: anywhere; font: 700 clamp(2rem, 9vw, 5rem) "Space Grotesk", sans-serif; }
+@media (max-width: 620px) {
+  .masthead-inner { height: auto; flex-wrap: wrap; gap: 6px; padding-block: 9px; }
+  .brand { font-size: 1.25rem; }
+  .brand-icon { width: 31px; height: 31px; }
+  .view-nav { flex-wrap: wrap; }
+  .view-nav a { font-size: .875rem; padding-inline: 7px; }
 }

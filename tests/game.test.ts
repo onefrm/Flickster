@@ -27,7 +27,7 @@ test('reveals project only the title and the answer for the selected category', 
   assert.deepEqual(roundAnswer(film, 'title'), { title: 'Example Film' })
   assert.deepEqual(roundAnswer(film, 'year-four'), { title: 'Example Film', detail: '1997' })
   assert.deepEqual(roundAnswer(film, 'actor'), { title: 'Example Film', actors: film.actors })
-  assert.deepEqual(roundAnswer(film, 'rating'), { title: 'Example Film', detail: '7.49 / 10' })
+  assert.deepEqual(roundAnswer(film, 'rating'), { title: 'Example Film', detail: '7.5 / 10' })
   assert.deepEqual(roundAnswer(film, 'runtime'), { title: 'Example Film', detail: '121 minutes' })
 })
 

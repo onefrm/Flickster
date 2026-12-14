@@ -26,7 +26,7 @@ export function roundAnswer(film: Film, category: Category['id']): RoundAnswer |
     case 'actor':
       return film.actors.length >= 5 ? { title, actors: film.actors.slice(0, 5) } : undefined
     case 'rating':
-      return Number.isFinite(vote_average) && vote_average > 0 ? { title, detail: `${vote_average} / 10` } : undefined
+      return Number.isFinite(vote_average) && vote_average > 0 ? { title, detail: `${vote_average.toFixed(1)} / 10` } : undefined
     case 'runtime':
       return typeof runtime === 'number' && Number.isInteger(runtime) && runtime > 0
         ? { title, detail: `${runtime} minutes` }

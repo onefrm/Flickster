@@ -84,7 +84,7 @@ export default function Game({ filter }: { filter: FilmFilter }) {
   }
 
   const color = category ? { '--category-color': category.color } as CSSProperties : undefined
-  return <section className="game" aria-label="Film Bingo game">
+  return <section className="game" aria-label="Flickster Bingo! game">
     {round && category ? <div className="screening game-round" style={color}>
       <h1 className="category-banner">{category.label}</h1>
       <div className="screen has-film">

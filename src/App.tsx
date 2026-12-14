@@ -6,6 +6,7 @@ import type { Pool } from '../shared/types'
 import { getJson } from './api'
 import { drawFilm, openFilm, type ScreenedFilm } from './films'
 import Game from './Game'
+import BingoCard from './BingoCard'
 import TestingTools from './TestingTools'
 
 const sessionKey = 'film-bingo-shown'
@@ -15,8 +16,18 @@ function readSession() {
   catch { return new Set<number>() }
 }
 
+const views = [
+  { route: 'game', label: 'Game' },
+  { route: 'screening', label: 'Screening Room' },
+  { route: 'card', label: 'Bingo Card' },
+] as const
+
+function activeView() {
+  return views.find(view => '#' + view.route === window.location.hash)?.route ?? 'game'
+}
+
 export default function App() {
-  const [view, setView] = useState<'screening' | 'game'>('screening')
+  const [view, setView] = useState(activeView)
   const [used, setUsed] = useState(readSession)
   const usedRef = useRef(used)
   const [film, setFilm] = useState<ScreenedFilm>()
@@ -84,10 +95,16 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (started.current) return
+    const onHashChange = () => setView(activeView())
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  useEffect(() => {
+    if (view !== 'screening' || started.current) return
     started.current = true
     void run('next')
-  }, [])
+  }, [view])
 
   function changeFilter(value: string) {
     if (!isFilmFilter(value) || value === filter || locked.current) return
@@ -104,14 +121,15 @@ export default function App() {
   const poolShown = pool?.movies.filter(movie => used.has(movie.id)).length ?? 0
   return <>
     <header className="masthead"><div className="shell masthead-inner">
-      <div className="brand"><span className="brand-icon"><Clapperboard size={22} /></span><span>Film<span className="accent">Bingo</span></span></div>
+      <div className="brand"><span className="brand-icon"><Clapperboard size={22} /></span><span>Flickster <span className="accent">Bingo!</span></span></div>
       <nav className="view-nav" aria-label="View">
-        <button aria-pressed={view === 'screening'} onClick={() => setView('screening')}>Screening Room</button>
-        <button aria-pressed={view === 'game'} onClick={() => setView('game')}>Game</button>
+        {views.map(({ route, label }) => <a key={route} href={'#' + route}
+          aria-current={view === route ? 'page' : undefined}>{label}</a>)}
       </nav>
     </div></header>
     <main className="shell">
       <div hidden={view !== 'game'}><Game filter={filter} /></div>
+      {view === 'card' && <BingoCard />}
       <div hidden={view !== 'screening'}>
       <section className="intro">
         <div><h1>Screening Room</h1><p>Discover a film, take in the backdrop, and see who’s on the bill.</p></div>
@@ -168,7 +186,7 @@ export default function App() {
       </section>
       <TestingTools busy={busy} movie={current} pool={pool} used={used} onSelect={id => void run('manual', id)} onReset={reset} onRefresh={() => void run('refresh')} />
       </div>
-      <footer><span>Film Bingo</span><details><summary>About / Credits</summary><p>Film data and backdrops provided by <a href="https://www.themoviedb.org/">The Movie Database</a>.</p><a href="https://www.themoviedb.org/" aria-label="The Movie Database"><img className="tmdb-logo" alt="TMDB" src="/tmdb.svg" /></a><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details></footer>
+      <footer><span>Flickster Bingo!</span><details><summary>About / Credits</summary><p>Film data and backdrops provided by <a href="https://www.themoviedb.org/">The Movie Database</a>.</p><a href="https://www.themoviedb.org/" aria-label="The Movie Database"><img className="tmdb-logo" alt="TMDB" src="/tmdb.svg" /></a><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details></footer>
     </main>
   </>
 }

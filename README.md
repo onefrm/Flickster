@@ -47,3 +47,9 @@ Film data and backdrops are provided by [TMDB](https://www.themoviedb.org/). Thi
 ## Playing a round
 
 Choose **Game**, spin the category reel, then select **Show Film Clue**. Use **Reveal Answer** when the players are ready. Each reveal includes the film title and the answer for that category. The Game uses the genre or theme selected in the Screening Room and keeps its own session history by category.
+
+## Desktop installation and player cards
+
+Open the deployed HTTPS site in Chrome or Edge and use the browser’s install-app option. Flickster Bingo! opens in a standalone window without the browser address bar. Game is the default view.
+
+Players can open the **Bingo Card** tab or append `#card` to the site URL. The layout and marks are stored in that browser. Clear removes the marks after confirmation. **Show Answer** displays a typed answer in large text on the player’s device.
