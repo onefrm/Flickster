@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Clapperboard, Film as FilmIcon, Info, LoaderCircle, Shuffle, UsersRound } from 'lucide-react'
 import { filmFilters, isFilmFilter, type FilmFilter } from '../shared/filters'
-import { pickMovie, sessionIds } from '../shared/selection'
-import type { Film, Pool } from '../shared/types'
-import { getJson, loadBackdrop, RequestError } from './api'
+import { sessionIds } from '../shared/selection'
+import type { Pool } from '../shared/types'
+import { getJson } from './api'
+import { drawFilm, openFilm, type ScreenedFilm } from './films'
+import Game from './Game'
 import TestingTools from './TestingTools'
 
 const sessionKey = 'film-bingo-shown'
-type ScreenedFilm = Film & { image: string }
 
 function readSession() {
   try { return sessionIds(sessionStorage.getItem(sessionKey)) }
@@ -15,6 +16,7 @@ function readSession() {
 }
 
 export default function App() {
+  const [view, setView] = useState<'screening' | 'game'>('screening')
   const [used, setUsed] = useState(readSession)
   const usedRef = useRef(used)
   const [film, setFilm] = useState<ScreenedFilm>()
@@ -38,14 +40,6 @@ export default function App() {
     setExhausted(false)
     setError('')
     setNotice('Session history cleared.')
-  }
-
-  async function openFilm(id: number): Promise<ScreenedFilm> {
-    const candidate = await getJson<Film>('/api/film/' + id)
-    for (const image of candidate.backdrops) {
-      if (await loadBackdrop(image)) return { ...candidate, image }
-    }
-    throw new RequestError(422, 'The backdrops for this film could not be loaded.')
   }
 
   async function run(mode: 'next' | 'manual' | 'refresh', id?: number, activeFilter = filter) {
@@ -72,24 +66,10 @@ export default function App() {
           setNotice('Candidate pool refreshed.')
           return
         }
-        const excluded = new Set(usedRef.current)
-        const first = pickMovie(catalogue.movies, excluded)
-        setExhausted(!first)
-        if (!first) return
-        let candidate = first
-        for (let attempt = 0; attempt < 8 && candidate; attempt++) {
-          try {
-            selected = await openFilm(candidate.id)
-            break
-          } catch (failure) {
-            if (!(failure instanceof RequestError) || ![404, 422].includes(failure.status)) throw failure
-            excluded.add(candidate.id)
-            const next = pickMovie(catalogue.movies, excluded)
-            if (!next) break
-            candidate = next
-          }
-        }
-        if (!selected) throw new Error('No loadable backdrop was found. Try another selection.')
+        const finished = catalogue.movies.every(movie => usedRef.current.has(movie.id))
+        setExhausted(finished)
+        if (finished) return
+        selected = await drawFilm(catalogue, usedRef.current)
       }
       if (selected) {
         setFilm(selected)
@@ -125,9 +105,14 @@ export default function App() {
   return <>
     <header className="masthead"><div className="shell masthead-inner">
       <div className="brand"><span className="brand-icon"><Clapperboard size={22} /></span><span>Film<span className="accent">Bingo</span></span></div>
-      <span className="header-label"><FilmIcon size={15} /> Screening Room</span>
+      <nav className="view-nav" aria-label="View">
+        <button aria-pressed={view === 'screening'} onClick={() => setView('screening')}>Screening Room</button>
+        <button aria-pressed={view === 'game'} onClick={() => setView('game')}>Game</button>
+      </nav>
     </div></header>
     <main className="shell">
+      <div hidden={view !== 'game'}><Game filter={filter} /></div>
+      <div hidden={view !== 'screening'}>
       <section className="intro">
         <div><h1>Screening Room</h1><p>Discover a film, take in the backdrop, and see who’s on the bill.</p></div>
         <label className="film-filter">
@@ -182,6 +167,7 @@ export default function App() {
         </div>
       </section>
       <TestingTools busy={busy} movie={current} pool={pool} used={used} onSelect={id => void run('manual', id)} onReset={reset} onRefresh={() => void run('refresh')} />
+      </div>
       <footer><span>Film Bingo</span><details><summary>About / Credits</summary><p>Film data and backdrops provided by <a href="https://www.themoviedb.org/">The Movie Database</a>.</p><a href="https://www.themoviedb.org/" aria-label="The Movie Database"><img className="tmdb-logo" alt="TMDB" src="/tmdb.svg" /></a><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details></footer>
     </main>
   </>

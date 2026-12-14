@@ -43,3 +43,7 @@ To deploy from your Cloudflare account, authenticate Wrangler and set the Worker
 ## Attribution
 
 Film data and backdrops are provided by [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## Playing a round
+
+Choose **Game**, spin the category reel, then select **Show Film Clue**. Use **Reveal Answer** when the players are ready. Each reveal includes the film title and the answer for that category. The Game uses the genre or theme selected in the Screening Room and keeps its own session history by category.
