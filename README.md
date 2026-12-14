@@ -28,7 +28,7 @@ npm run build
 
 ## Selection and testing
 
-The server paginates TMDB Discover to collect up to 500 released English-language movies with backdrops and ratings of at least 6.5. It starts with at least 1,000 votes and tries successive bands down to 750, 500 and 250 if needed. Discover filters out TMDB's anime keyword. Films with missing or incomplete anime tags can slip through, and English-language animation remains eligible. The pool is cached for six hours in each server process or warm Worker isolate.
+The server paginates TMDB Discover to collect up to 500 released English-language movies with backdrops and ratings of at least 6.5. Every film in automatic rotation must have at least 2,200 TMDB votes. Use Genre or theme to draw from a matching pool. Christmas and Halloween use TMDB keywords, and narrow filters may offer only a few films. Discover filters out TMDB's anime keyword. Films with missing or incomplete anime tags can slip through, and English-language animation remains eligible. The pool is cached for six hours per filter in each server process or warm Worker isolate.
 
 Rating and release date are normalized over the pool and contribute 65% and 35% respectively to the weighted draw, in addition to a positive baseline weight. Films actually shown are tracked in browser session storage, which survives reloads in the same page session. Use **Reset Session** to clear the history explicitly, including after exhaustion. Depending on browser settings, restoring a closed tab can restore its page session.
 

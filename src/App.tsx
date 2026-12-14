@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Clapperboard, Film as FilmIcon, Info, LoaderCircle, Shuffle, UsersRound } from 'lucide-react'
+import { ChevronDown, Clapperboard, Film as FilmIcon, Info, LoaderCircle, Shuffle, UsersRound } from 'lucide-react'
+import { filmFilters, isFilmFilter, type FilmFilter } from '../shared/filters'
 import { pickMovie, sessionIds } from '../shared/selection'
 import type { Film, Pool } from '../shared/types'
 import { getJson, loadBackdrop, RequestError } from './api'
@@ -17,6 +18,7 @@ export default function App() {
   const [used, setUsed] = useState(readSession)
   const usedRef = useRef(used)
   const [film, setFilm] = useState<ScreenedFilm>()
+  const [filter, setFilter] = useState<FilmFilter>('all')
   const [pool, setPool] = useState<Pool>()
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -46,7 +48,7 @@ export default function App() {
     throw new RequestError(422, 'The backdrops for this film could not be loaded.')
   }
 
-  async function run(mode: 'next' | 'manual' | 'refresh', id?: number) {
+  async function run(mode: 'next' | 'manual' | 'refresh', id?: number, activeFilter = filter) {
     if (locked.current) return
     locked.current = true
     setBusy(true)
@@ -58,8 +60,13 @@ export default function App() {
         if (usedRef.current.has(id)) return
         selected = await openFilm(id)
       } else {
-        const catalogue = await getJson<Pool>('/api/pool', { method: mode === 'refresh' ? 'POST' : 'GET' })
+        const catalogue = await getJson<Pool>('/api/pool?filter=' + activeFilter, { method: mode === 'refresh' ? 'POST' : 'GET' })
         setPool(catalogue)
+        if (!catalogue.movies.length) {
+          setExhausted(false)
+          setNotice('No films match this filter. Choose another genre or theme.')
+          return
+        }
         if (mode === 'refresh') {
           setExhausted(catalogue.movies.every(movie => usedRef.current.has(movie.id)))
           setNotice('Candidate pool refreshed.')
@@ -102,6 +109,16 @@ export default function App() {
     void run('next')
   }, [])
 
+  function changeFilter(value: string) {
+    if (!isFilmFilter(value) || value === filter || locked.current) return
+    setFilter(value)
+    setPool(undefined)
+    setFilm(undefined)
+    setExhausted(false)
+    void run('next', undefined, value)
+  }
+
+  const emptyPool = pool?.movies.length === 0
   const current = film?.movie
   const year = current?.release_date?.match(/^\d{4}/)?.[0]
   const poolShown = pool?.movies.filter(movie => used.has(movie.id)).length ?? 0
@@ -111,7 +128,27 @@ export default function App() {
       <span className="header-label"><FilmIcon size={15} /> Screening Room</span>
     </div></header>
     <main className="shell">
-      <section className="intro"><h1>Screening Room</h1><p>Discover a film, take in the backdrop, and see who’s on the bill.</p></section>
+      <section className="intro">
+        <div><h1>Screening Room</h1><p>Discover a film, take in the backdrop, and see who’s on the bill.</p></div>
+        <label className="film-filter">
+          Genre or theme
+          <span className="filter-input">
+            <select value={filter} disabled={busy} onChange={event => changeFilter(event.target.value)}>
+              <option value="all">All films</option>
+              <optgroup label="Seasonal themes">
+                <option value="christmas">{filmFilters.christmas.label}</option>
+                <option value="halloween">{filmFilters.halloween.label}</option>
+              </optgroup>
+              <optgroup label="Genres">
+                {Object.entries(filmFilters)
+                  .filter(([, option]) => 'with_genres' in option.query)
+                  .map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}
+              </optgroup>
+            </select>
+            <ChevronDown size={17} aria-hidden="true" />
+          </span>
+        </label>
+      </section>
       <section className="screening" aria-label="Current film" aria-busy={busy}>
         <div className={'screen' + (film ? ' has-film' : '')}>
           {film ? <img key={film.image} src={film.image} alt={current?.title + ' film backdrop'} onError={() => {
@@ -121,15 +158,15 @@ export default function App() {
             }
           }} /> : <div className="screen-empty">
             <span className="empty-icon">{busy ? <LoaderCircle size={30} className="spin" /> : <FilmIcon size={34} />}</span>
-            <h2>{busy ? 'Loading film' : exhausted ? 'Session complete' : 'Ready when you are'}</h2>
-            <p>{busy ? 'Finding a film and its backdrop…' : exhausted ? 'Reset the session to see films again.' : 'Your film backdrop will appear here.'}</p>
+            <h2>{busy ? 'Loading film' : emptyPool ? 'No matching films' : exhausted ? 'Session complete' : 'Ready when you are'}</h2>
+            <p>{busy ? 'Finding a film and its backdrop…' : emptyPool ? 'Try another genre or seasonal theme.' : exhausted ? 'Reset the session to see films again.' : 'Your film backdrop will appear here.'}</p>
           </div>}
           {busy && film && <div className="loading-overlay" role="status"><LoaderCircle size={23} className="spin" /> Loading film…</div>}
         </div>
         <div className="film-bar">
           <div className="film-heading"><span className="eyebrow">NOW SCREENING</span><div className="title-row"><h2>{current?.title ?? 'Awaiting selection'}</h2>{year && <span className="year">{year}</span>}</div></div>
           <div className="next-wrap">
-            <button className="primary" disabled={busy} onClick={() => { if (exhausted) reset(); void run('next') }}>
+            <button className="primary" disabled={busy || emptyPool} onClick={() => { if (exhausted) reset(); void run('next') }}>
               {busy ? <LoaderCircle size={19} className="spin" /> : <Shuffle size={19} />}
               {busy ? 'Loading…' : exhausted ? 'Reset Session' : error && !film ? 'Try Again' : 'Next Film'}
             </button>
@@ -137,7 +174,7 @@ export default function App() {
           </div>
         </div>
         {error && <div className="message error" role="alert"><Info size={17} /> <span>{error}</span></div>}
-        {!error && (exhausted || notice) && <div className="message" role="status">{exhausted ? 'You’ve seen every film in the candidate pool. Reset the session to start again.' : notice}</div>}
+        {!error && (exhausted || notice) && <div className="message" role="status">{exhausted ? 'You’ve seen every film in this selection. Switch filters or reset the session.' : notice}</div>}
         <div className="cast">
           <h3><UsersRound size={17} /> Top 5 Billed Actors</h3>
           {film && film.actors.length > 0 && <ol>{film.actors.map((actor, i) => <li key={i}><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{actor}</li>)}</ol>}

@@ -1,24 +1,34 @@
+import { isFilmFilter, type FilmFilter } from '../shared/filters'
 import { createCatalogue, poolTtlSeconds } from './catalogue'
 import { ApiError, createTmdb } from './tmdb'
 import type { Pool } from '../shared/types'
 
 export function createApi(token?: string, request = fetch) {
   const catalogue = createCatalogue(createTmdb(token, request))
-  let pool: Pool | undefined
-  let pending: Promise<Pool> | undefined
+  const pools = new Map<FilmFilter, Pool>()
+  const pending = new Map<FilmFilter, Promise<Pool>>()
 
-  function getPool(refresh: boolean) {
-    if (pending) return pending
-    if (!refresh && pool && Date.now() - pool.refreshedAt < poolTtlSeconds * 1000) return pool
-    pending = catalogue.buildPool().then(value => (pool = value)).finally(() => { pending = undefined })
-    return pending
+  function getPool(filter: FilmFilter, refresh: boolean) {
+    const inFlight = pending.get(filter)
+    if (inFlight) return inFlight
+    const cached = pools.get(filter)
+    if (!refresh && cached && Date.now() - cached.refreshedAt < poolTtlSeconds * 1000) return cached
+
+    const build = catalogue.buildPool(filter).then(pool => {
+      pools.set(filter, pool)
+      return pool
+    }).finally(() => { pending.delete(filter) })
+    pending.set(filter, build)
+    return build
   }
 
   return async (input: Request): Promise<Response> => {
     const { pathname, searchParams } = new URL(input.url)
     try {
       if (pathname === '/api/pool' && (input.method === 'GET' || input.method === 'POST')) {
-        return Response.json(await getPool(input.method === 'POST'))
+        const filter = searchParams.get('filter') ?? 'all'
+        if (!isFilmFilter(filter)) throw new ApiError(400, 'Unknown film filter.')
+        return Response.json(await getPool(filter, input.method === 'POST'))
       }
       if (input.method !== 'GET') throw new ApiError(405, 'Method not allowed.')
       if (pathname === '/api/search') {

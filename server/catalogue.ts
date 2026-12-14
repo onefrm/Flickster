@@ -1,51 +1,43 @@
+import { filmFilters, type FilmFilter } from '../shared/filters'
 import { eligible } from '../shared/selection'
 import type { Backdrop, Film, Movie, MoviePage, Credits, Images, Pool } from '../shared/types'
 import { ApiError, createTmdb } from './tmdb'
 
 const poolSize = 500
 export const poolTtlSeconds = 6 * 60 * 60
-const voteThresholds = [1000, 750, 500, 250]
+const minimumVotes = 2200
 const animeKeyword = '210024'
 
 export function createCatalogue(tmdb: ReturnType<typeof createTmdb>) {
-  async function buildPool(): Promise<Pool> {
+  async function buildPool(filter: FilmFilter): Promise<Pool> {
     const today = new Date().toISOString().slice(0, 10)
     const movies = new Map<number, Movie>()
-    let threshold = voteThresholds[0]
-    let precedingThreshold: number | undefined
+    let lastPage = 1
 
-    for (const minimum of voteThresholds) {
-      threshold = minimum
-      let lastPage = 1
-      for (let page = 1; page <= lastPage && movies.size < poolSize;) {
-        // Limit parallel requests and avoid refetching higher vote bands.
-        const pages = Array.from({ length: Math.min(5, lastPage - page + 1) }, (_, index) => page + index)
-        const results = await Promise.all(pages.map(number => tmdb<MoviePage>('/discover/movie', {
-          sort_by: 'vote_average.desc',
-          with_original_language: 'en',
-          without_keywords: animeKeyword,
-          'vote_count.gte': String(minimum),
-          ...(precedingThreshold === undefined ? {} : { 'vote_count.lte': String(precedingThreshold - 1) }),
-          'vote_average.gte': '6.5',
-          'primary_release_date.lte': today,
-          include_adult: 'false',
-          page: String(number),
-        })))
-        lastPage = Math.min(results[0].total_pages, 500)
-        for (const { results: candidates } of results) {
-          for (const movie of candidates) {
-            if (eligible(movie, minimum, today)) movies.set(movie.id, movie)
-            if (movies.size >= poolSize) break
-          }
+    for (let page = 1; page <= lastPage && movies.size < poolSize;) {
+      const pages = Array.from({ length: Math.min(5, lastPage - page + 1) }, (_, index) => page + index)
+      const results = await Promise.all(pages.map(number => tmdb<MoviePage>('/discover/movie', {
+        sort_by: 'vote_average.desc',
+        with_original_language: 'en',
+        without_keywords: animeKeyword,
+        'vote_count.gte': String(minimumVotes),
+        'vote_average.gte': '6.5',
+        'primary_release_date.lte': today,
+        include_adult: 'false',
+        ...filmFilters[filter].query,
+        page: String(number),
+      })))
+      lastPage = Math.min(results[0].total_pages, 500)
+      for (const { results: candidates } of results) {
+        for (const movie of candidates) {
+          if (eligible(movie, minimumVotes, today)) movies.set(movie.id, movie)
           if (movies.size >= poolSize) break
         }
-        page += pages.length
+        if (movies.size >= poolSize) break
       }
-      if (movies.size >= poolSize) break
-      precedingThreshold = minimum
+      page += pages.length
     }
-    if (!movies.size) throw new ApiError(503, 'TMDB returned no eligible films. Try refreshing the candidate pool.')
-    return { movies: [...movies.values()], threshold, refreshedAt: Date.now() }
+    return { movies: [...movies.values()], threshold: minimumVotes, refreshedAt: Date.now() }
   }
 
   async function film(id: number): Promise<Film> {
