@@ -8,6 +8,7 @@ export interface Movie {
   backdrop_path: string | null
   adult: boolean
 }
+export interface MovieDetails extends Movie { runtime: number | null }
 export interface MoviePage { results: Movie[]; total_pages: number }
 export interface CastMember { name: string; order: number }
 export interface Credits { cast: CastMember[] }
@@ -20,7 +21,7 @@ export interface Backdrop {
 }
 export interface Images { backdrops: Backdrop[] }
 export interface Film {
-  movie: Movie
+  movie: MovieDetails
   actors: string[]
   backdrops: string[]
 }

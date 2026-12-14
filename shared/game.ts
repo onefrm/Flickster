@@ -1,30 +1,37 @@
 import type { Film } from './types'
 
 export const categories = [
-  { id: 'title', label: 'Name of Film', color: '#84e7a8' },
-  { id: 'decade', label: 'Decade of Release', color: '#ff92ba' },
-  { id: 'year-two', label: 'Year of Release ± 2', color: '#81c7ff' },
-  { id: 'year-four', label: 'Year of Release ± 4', color: '#ffd675' },
-  { id: 'actor', label: 'Top Billed Actor', color: '#ff92ba' },
+  { id: 'title', label: 'Name of Film', pocket: 'Name of Film', color: '#84e7a8' },
+  { id: 'year-four', label: 'Year ± 4', pocket: 'Year ± 4', color: '#ffd675' },
+  { id: 'actor', label: 'Top Billed Actor', pocket: 'Top Billed Actor', color: '#ff92ba' },
+  { id: 'rating', label: 'Higher or Lower than 7.5 Rating', pocket: 'Rating vs. 7.5', color: '#c6a0ff' },
+  { id: 'runtime', label: 'Shorter or Longer than 120 Minutes', pocket: 'Runtime vs. 120 min', color: '#81c7ff' },
 ] as const
 
 export type Category = typeof categories[number]
 
-export interface RoundAnswer {
-  title: string
-  detail?: string
-}
+export type RoundAnswer =
+  | { title: string; detail?: string; actors?: never }
+  | { title: string; actors: string[]; detail?: never }
 
 export function roundAnswer(film: Film, category: Category['id']): RoundAnswer | undefined {
-  const title = film.movie.title
-  if (category === 'title') return { title }
-  if (category === 'actor') {
-    const actor = film.actors[0]
-    return actor ? { title, detail: actor } : undefined
+  const { title, release_date, vote_average, runtime } = film.movie
+  switch (category) {
+    case 'title':
+      return { title }
+    case 'year-four': {
+      const year = release_date?.match(/^\d{4}(?=-)/)?.[0]
+      return year ? { title, detail: year } : undefined
+    }
+    case 'actor':
+      return film.actors.length >= 5 ? { title, actors: film.actors.slice(0, 5) } : undefined
+    case 'rating':
+      return Number.isFinite(vote_average) && vote_average > 0 ? { title, detail: `${vote_average} / 10` } : undefined
+    case 'runtime':
+      return typeof runtime === 'number' && Number.isInteger(runtime) && runtime > 0
+        ? { title, detail: `${runtime} minutes` }
+        : undefined
   }
-  const year = film.movie.release_date?.match(/^\d{4}(?=-)/)?.[0]
-  if (!year) return undefined
-  return { title, detail: category === 'decade' ? year.slice(0, 3) + '0s' : year }
 }
 
 export function spinReel(rotation: number, random = Math.random) {

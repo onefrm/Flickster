@@ -70,11 +70,12 @@ test('details preserves billing order and prefers large text-free backdrops', as
       { file_path: '/plain.jpg', width: 1920, height: 1080, iso_639_1: null, vote_average: 7 },
     ] })
     if (path.endsWith('/search/movie')) return Response.json({ results: [movie] })
-    return Response.json(movie)
+    return Response.json({ ...movie, runtime: 121 })
   })
   const result = await api(request('/film/1'))
   assert.equal(result.status, 200)
   const film = await result.json() as Film
+  assert.equal(film.movie.runtime, 121)
   assert.deepEqual(film.actors, ['First', 'Second'])
   assert.equal(film.backdrops.length, 2)
   assert.match(film.backdrops[0], /plain.jpg$/)

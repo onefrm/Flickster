@@ -24,7 +24,7 @@ export default function CategoryReel({ rotation, duration, selected }: Props) {
           top: `${50 - 30 * Math.cos(angle)}%`,
         } as CSSProperties
         return <div key={category.id} className={'reel-pocket' + (selected === index ? ' selected' : '')} style={style}>
-          <span style={{ transform: `rotate(${-rotation}deg)`, transitionDuration: `${duration}ms` }}>{category.label}</span>
+          <span style={{ transform: `rotate(${-rotation}deg)`, transitionDuration: `${duration}ms` }}>{category.pocket}</span>
         </div>
       })}
     </div>

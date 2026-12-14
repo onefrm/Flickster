@@ -6,9 +6,9 @@ import type { Film } from '../shared/types'
 const film: Film = {
   movie: {
     id: 1, title: 'Example Film', release_date: '1997-07-25', original_language: 'en',
-    vote_average: 8, vote_count: 2300, backdrop_path: '/film.jpg', adult: false,
+    vote_average: 7.49, runtime: 121, vote_count: 2300, backdrop_path: '/film.jpg', adult: false,
   },
-  actors: ['First Actor', 'Second Actor'],
+  actors: ['First Actor', 'Second Actor', 'Third Actor', 'Fourth Actor', 'Fifth Actor'],
   backdrops: [],
 }
 
@@ -25,9 +25,17 @@ test('the reel maps every selected category to the pointer across successive spi
 
 test('reveals project only the title and the answer for the selected category', () => {
   assert.deepEqual(roundAnswer(film, 'title'), { title: 'Example Film' })
-  assert.deepEqual(roundAnswer(film, 'decade'), { title: 'Example Film', detail: '1990s' })
-  assert.deepEqual(roundAnswer(film, 'year-two'), { title: 'Example Film', detail: '1997' })
   assert.deepEqual(roundAnswer(film, 'year-four'), { title: 'Example Film', detail: '1997' })
-  assert.deepEqual(roundAnswer(film, 'actor'), { title: 'Example Film', detail: 'First Actor' })
-  assert.equal(roundAnswer({ ...film, actors: [] }, 'actor'), undefined)
+  assert.deepEqual(roundAnswer(film, 'actor'), { title: 'Example Film', actors: film.actors })
+  assert.deepEqual(roundAnswer(film, 'rating'), { title: 'Example Film', detail: '7.49 / 10' })
+  assert.deepEqual(roundAnswer(film, 'runtime'), { title: 'Example Film', detail: '121 minutes' })
+})
+
+test('rounds skip films with incomplete answers and reveal exact threshold values', () => {
+  const partial = { ...film, movie: { ...film.movie, runtime: null }, actors: film.actors.slice(0, 4) }
+  assert.equal(roundAnswer(partial, 'actor'), undefined)
+  assert.equal(roundAnswer(partial, 'runtime'), undefined)
+  const equal = { ...film, movie: { ...film.movie, vote_average: 7.5, runtime: 120 } }
+  assert.equal(roundAnswer(equal, 'rating')?.detail, '7.5 / 10')
+  assert.equal(roundAnswer(equal, 'runtime')?.detail, '120 minutes')
 })

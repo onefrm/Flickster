@@ -95,7 +95,13 @@ export default function Game({ filter }: { filter: FilmFilter }) {
         }} />
       </div>
       <div className="game-answer" aria-live="polite">
-        {revealed && <><h2>{round.answer.title}</h2>{round.answer.detail && <p>{round.answer.detail}</p>}</>}
+        {revealed && <>
+          <h2>{round.answer.title}</h2>
+          {round.answer.detail && <p>{round.answer.detail}</p>}
+          {round.answer.actors && <ol className="game-actors" aria-label="Top five billed actors">
+            {round.answer.actors.map((actor, index) => <li key={index}>{actor}</li>)}
+          </ol>}
+        </>}
       </div>
       <div className="game-controls">
         {revealed

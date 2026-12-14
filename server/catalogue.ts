@@ -1,6 +1,6 @@
 import { filmFilters, type FilmFilter } from '../shared/filters'
 import { eligible } from '../shared/selection'
-import type { Backdrop, Film, Movie, MoviePage, Credits, Images, Pool } from '../shared/types'
+import type { Backdrop, Film, Movie, MovieDetails, MoviePage, Credits, Images, Pool } from '../shared/types'
 import { ApiError, createTmdb } from './tmdb'
 
 const poolSize = 500
@@ -42,7 +42,7 @@ export function createCatalogue(tmdb: ReturnType<typeof createTmdb>) {
 
   async function film(id: number): Promise<Film> {
     const [movie, credits, images] = await Promise.all([
-      tmdb<Movie>('/movie/' + id, { language: 'en-US' }),
+      tmdb<MovieDetails>('/movie/' + id, { language: 'en-US' }),
       tmdb<Credits>('/movie/' + id + '/credits', { language: 'en-US' }),
       tmdb<Images>('/movie/' + id + '/images'),
     ])
