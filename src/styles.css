@@ -181,3 +181,84 @@ footer{padding:20px 0 34px;color:var(--muted);font-size:.875rem;display:flex;jus
   .view-nav { flex-wrap: wrap; }
   .view-nav a { font-size: .875rem; padding-inline: 7px; }
 }
+
+/* Keep the active view between the navigation and the credits. */
+body { min-width: 0; }
+#root { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.masthead { flex: none; }
+main.shell, .app-view:not([hidden]), .game, .screening, .bingo-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.intro, .film-bar, .cast, .category-banner, .game-controls, .game-answer, .reel-result,
+.card-header, .card-answer, .tools, main > footer, .message { flex: none; }
+.intro { padding-block: clamp(6px, 2dvh, 20px); }
+.intro h1 { font-size: clamp(1.25rem, min(5vw, 5dvh), 3.2rem); }
+.intro p { margin-top: 4px; }
+.screen { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+.screen-empty { padding: 4px; }
+.film-bar, .cast { padding: clamp(5px, 1.5dvh, 16px) clamp(8px, 2vw, 25px); }
+.cast ol { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 6px; gap: 4px; }
+.cast li { flex-direction: column; gap: 2px; padding: 4px; overflow-wrap: anywhere; font-size: clamp(.68rem, 2.3vw, .9rem); }
+.title-row h2 { font-size: clamp(1rem, min(4vw, 4.5dvh), 2.5rem); overflow-wrap: anywhere; }
+.film-heading { min-width: 0; }
+.game-round { margin-top: clamp(4px, 1.5dvh, 16px); }
+.category-banner, .game-controls { padding: clamp(5px, 1.4dvh, 14px); }
+.category-banner { font-size: clamp(1rem, min(4vw, 4.5dvh), 2.1rem); }
+.game-answer h2 { padding-top: clamp(4px, 1.5dvh, 14px); }
+.game-actors { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 24px; padding-inline: 20px; }
+.reel-panel { padding-block: clamp(5px, 1.2dvh, 14px); }
+.reel-space, .card-grid-space {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.reel-stage { width: min(100cqw, calc(100cqh - 12px), 420px); margin: 0; container-type: inline-size; }
+.reel-pocket span { font-size: clamp(.42rem, 3.5cqw, .89rem); }
+.reel-pointer { width: clamp(12px, 7cqw, 29px); height: clamp(12px, 7cqw, 31px); top: -6px; }
+.bingo-card { margin-top: clamp(5px, 2dvh, 20px); padding-block: clamp(6px, 2dvh, 20px); }
+.card-grid-space { margin-block: clamp(4px, 1.2dvh, 12px); }
+.card-grid { width: min(100cqw, 100cqh); margin: 0; }
+.card-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; }
+.card-actions button { padding: 5px 8px; }
+.card-header h1 { font-size: clamp(1.1rem, min(5vw, 5dvh), 2.25rem); }
+.card-header p { margin-top: 2px; }
+.tools { position: relative; margin-top: 5px; }
+.tools summary { padding: 6px 12px; }
+.tools-body, .credits-panel {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  right: 0;
+  z-index: 2;
+  max-height: 60dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px #0008;
+}
+.tools-body { left: 0; }
+main > footer { position: relative; padding: 5px 0; }
+.credits-panel { width: min(100%, 360px); padding: 10px; }
+@media (max-width: 700px) {
+  .app-view > .intro { flex-direction: row; align-items: end; gap: 6px; }
+  .film-filter { min-width: 0; }
+}
+@media (max-height: 550px) {
+  .masthead-inner { height: auto; padding-block: 3px; }
+  .view-nav a, .primary, .game-secondary { padding-block: 5px; }
+  .brand-icon { width: 27px; height: 27px; }
+  .intro p, .card-header p { display: none; }
+  .cast li { flex-direction: row; }
+  .message { margin-bottom: 4px; padding: 4px 7px; font-size: .85rem; }
+  .empty-icon { display: none; }
+}
+@media (max-height: 460px) and (min-width: 600px) {
+  .bingo-card { width: min(100%, 720px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 16px; }
+  .card-header { grid-column: 1 / -1; }
+  .card-answer { align-self: center; }
+}

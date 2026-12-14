@@ -32,12 +32,20 @@ export default function BingoCard() {
     }
   }
 
+  function shuffleColours() {
+    if (card.marked.length && !window.confirm('Shuffle the colours and clear all marks?')) return
+    setCard(newCard())
+  }
+
   return <section className="bingo-card" aria-labelledby="card-title">
     <header className="card-header">
       <div><h1 id="card-title">Bingo Card</h1><p>Tap a square to mark or unmark it.</p></div>
-      <button className="game-secondary" disabled={!card.marked.length} onClick={clearMarks}>Clear</button>
+      <div className="card-actions">
+        <button className="game-secondary" onClick={shuffleColours}>Shuffle Colours</button>
+        <button className="game-secondary" disabled={!card.marked.length} onClick={clearMarks}>Clear</button>
+      </div>
     </header>
-    <div className="card-grid">
+    <div className="card-grid-space"><div className="card-grid">
       {card.squares.map((colour, index) => {
         const marked = card.marked.includes(index)
         return <button key={index} type="button" className={`card-square card-${colour}`}
@@ -46,7 +54,7 @@ export default function BingoCard() {
           {marked && <X aria-hidden="true" />}
         </button>
       })}
-    </div>
+    </div></div>
     <form className="card-answer" onSubmit={event => {
       event.preventDefault()
       if (answer.trim()) answerDialog.current?.showModal()

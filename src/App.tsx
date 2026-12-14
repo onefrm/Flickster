@@ -128,9 +128,9 @@ export default function App() {
       </nav>
     </div></header>
     <main className="shell">
-      <div hidden={view !== 'game'}><Game filter={filter} /></div>
+      <div className="app-view" hidden={view !== 'game'}><Game filter={filter} /></div>
       {view === 'card' && <BingoCard />}
-      <div hidden={view !== 'screening'}>
+      <div className="app-view" hidden={view !== 'screening'}>
       <section className="intro">
         <div><h1>Screening Room</h1><p>Discover a film, take in the backdrop, and see who’s on the bill.</p></div>
         <label className="film-filter">
@@ -186,7 +186,7 @@ export default function App() {
       </section>
       <TestingTools busy={busy} movie={current} pool={pool} used={used} onSelect={id => void run('manual', id)} onReset={reset} onRefresh={() => void run('refresh')} />
       </div>
-      <footer><span>Flickster Bingo!</span><details><summary>About / Credits</summary><p>Film data and backdrops provided by <a href="https://www.themoviedb.org/">The Movie Database</a>.</p><a href="https://www.themoviedb.org/" aria-label="The Movie Database"><img className="tmdb-logo" alt="TMDB" src="/tmdb.svg" /></a><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details></footer>
+      <footer><span>Flickster Bingo!</span><details><summary>About / Credits</summary><div className="credits-panel"><p>Film data and backdrops provided by <a href="https://www.themoviedb.org/">The Movie Database</a>.</p><a href="https://www.themoviedb.org/" aria-label="The Movie Database"><img className="tmdb-logo" alt="TMDB" src="/tmdb.svg" /></a><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div></details></footer>
     </main>
   </>
 }

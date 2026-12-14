@@ -111,7 +111,7 @@ export default function Game({ filter }: { filter: FilmFilter }) {
     </div> : <>
       <section className="intro"><div><h1>Category Reel</h1><p>Film pool · {filmFilters[filter].label}</p></div></section>
       <div className="screening reel-panel" aria-busy={loading}>
-        <CategoryReel rotation={rotation} duration={duration} selected={selected} />
+        <div className="reel-space"><CategoryReel rotation={rotation} duration={duration} selected={selected} /></div>
         <div className="reel-result" style={color} role="status">
           {spinning ? 'Spinning…' : category?.label ?? 'Spin to choose a category'}
         </div>
